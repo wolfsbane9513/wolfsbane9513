@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Pulse Desk · AI news desk demo</title>
+<meta name="description" content="Live demo of an n8n AI news desk for Indian banking and fintech: chat or talk to it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0F1B2D; --navy2: #16263D; --line: #2A3D57; --teal: #2EC4B6; --amber: #F5A524;
+    --light: #F3F6F5; --soft: #BFD8D5; --muted: #8FA6B5;
+    /* n8n chat widget theme */
+    --chat--color-primary: #2EC4B6;
+    --chat--color-primary-shade-50: #26a89c;
+    --chat--color-primary-shade-100: #1f8c82;
+    --chat--color-secondary: #F5A524;
+    --chat--color-dark: #0F1B2D;
+    --chat--header--background: #16263D;
+    --chat--header--color: #F3F6F5;
+    --chat--message--bot--background: #FFFFFF;
+    --chat--message--user--background: #2EC4B6;
+    --chat--message--user--color: #0F1B2D;
+    --chat--toggle--background: #2EC4B6;
+    --chat--toggle--hover--background: #26a89c;
+    --chat--window--width: 400px;
+    --chat--window--height: 600px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--navy); color: var(--light); font-family: 'Inter', Arial, sans-serif; line-height: 1.55; }
+  a { color: var(--teal); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; }
+  .eyebrow { font-family: 'Space Grotesk', Arial, sans-serif; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); font-size: 13px; font-weight: 700; }
+  h1 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; margin: 12px 0 16px; }
+  h2 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; margin: 0 0 12px; }
+  .lead { font-size: 19px; color: var(--soft); max-width: 720px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 32px 0; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--navy2); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+  .card p { color: var(--soft); margin: 0 0 16px; }
+  .tag { display: inline-block; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 13px; color: var(--amber); font-weight: 700; margin-bottom: 8px; }
+  button.call { font: 600 16px 'Inter', Arial, sans-serif; border: 0; border-radius: 999px; padding: 14px 26px; cursor: pointer; background: var(--teal); color: var(--navy); }
+  button.call.live { background: #E5484D; color: #fff; }
+  button.call:disabled { opacity: .6; cursor: wait; }
+  #callStatus { margin-top: 14px; font-size: 14px; color: var(--muted); min-height: 22px; }
+  .wave { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 10px; }
+  .wave span { width: 4px; height: 10px; background: var(--teal); border-radius: 2px; transition: height .1s; }
+  .ideas { list-style: none; padding: 0; margin: 0; }
+  .ideas li { padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .ideas li:last-child { border-bottom: 0; }
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0 48px; }
+  @media (max-width: 820px) { .lanes { grid-template-columns: 1fr; } }
+  .lane { border-left: 4px solid var(--teal); background: var(--navy2); border-radius: 12px; padding: 18px 20px; }
+  .lane b { font-family: 'Space Grotesk', Arial, sans-serif; color: var(--teal); }
+  .lane p { margin: 6px 0 0; color: var(--soft); font-size: 15px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 120px; color: var(--muted); font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">IIT Patna · n8n Module 4 · live demo</div>
+      <h1>Market Pulse Desk</h1>
+      <p class="lead">An AI news desk for Indian banking and fintech. Every morning it reads the news, tags each article and stores it. Ask it anything, by chat or by voice.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <span class="tag">Talk to it</span>
+        <h2>Voice call</h2>
+        <p>Start a call from your browser and ask about today's banking news. Allow your microphone when the browser asks.</p>
+        <button class="call" id="callBtn">Start voice call</button>
+        <span class="wave" id="wave" hidden><span></span><span></span><span></span><span></span><span></span></span>
+        <div id="callStatus"></div>
+      </div>
+      <div class="card">
+        <span class="tag">Chat with it</span>
+        <h2>Try asking</h2>
+        <ul class="ideas">
+          <li>What’s happening with SBI?</li>
+          <li>Any news on foreign ownership in state banks?</li>
+          <li>What did RBI announce recently?</li>
+          <li>Is that positive or negative for the banks?</li>
+        </ul>
+        <p class="note" style="margin-top:14px">Open the chat bubble at the bottom right.</p>
+      </div>
+    </section>
+
+    <h2>How it works</h2>
+    <div class="lanes">
+      <div class="lane"><b>1 · Ingest</b><p>Firecrawl finds today’s news, Groq tags each article, and it’s stored in Supabase and Google Sheets.</p></div>
+      <div class="lane"><b>2 · Brain</b><p>An n8n AI Agent searches the archive (RAG) with Postgres memory. Chat and Retell voice share one brain.</p></div>
+      <div class="lane"><b>3 · Publish</b><p>The top headline becomes an AI video on Replicate, posted to YouTube by Upload-Post.</p></div>
+    </div>
+
+    <footer>
+      Built with n8n, Groq, Firecrawl, Supabase, Retell, Replicate and Upload-Post for the IIT Patna automation cohort. Answers come from stored news only and are not investment advice.
+    </footer>
+  </div>
+
+<script type="module">
+  // ---- Settings ----
+  const N8N_CHAT_URL = 'https://wolfsbane.app.n8n.cloud/webhook/ae71e7e5-5c16-4f2b-8ee8-55b2a0e584fc/chat';
+  const N8N_START_CALL_URL = 'https://wolfsbane.app.n8n.cloud/webhook/retell-web-call';
+
+  // ---- n8n chat widget ----
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+  createChat({
+    webhookUrl: N8N_CHAT_URL,
+    mode: 'window',
+    showWelcomeScreen: false,
+    loadPreviousSession: true,
+    initialMessages: [
+      'Hi, I’m the Market Pulse desk.',
+      'Ask me about today’s Indian banking and fintech news.'
+    ],
+    i18n: { en: { title: 'Market Pulse Desk', subtitle: 'Answers from today’s stored news', inputPlaceholder: 'Ask about a bank, RBI, a deal…', getStarted: 'New conversation', footer: '' } }
+  });
+
+  // ---- Retell voice ----
+  const btn = document.getElementById('callBtn');
+  const statusEl = document.getElementById('callStatus');
+  const wave = document.getElementById('wave');
+  let client = null, live = false;
+
+  function setStatus(t) { statusEl.textContent = t; }
+  function setLive(on) {
+    live = on; btn.classList.toggle('live', on);
+    btn.textContent = on ? 'End call' : 'Start voice call';
+    wave.hidden = !on;
+  }
+
+  btn.addEventListener('click', async () => {
+    if (live && client) { client.stopCall(); return; }
+    btn.disabled = true; setStatus('Connecting…');
+    try {
+      const { RetellWebClient } = await import('https://esm.sh/retell-client-js-sdk@2');
+      const res = await fetch(N8N_START_CALL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      if (!res.ok) throw new Error('n8n returned ' + res.status);
+      const data = await res.json();
+      if (!data.access_token) throw new Error('No access token returned');
+      client = new RetellWebClient();
+      client.on('call_started', () => { setLive(true); setStatus('Connected. Ask about today’s banking news.'); });
+      client.on('call_ended', () => { setLive(false); setStatus('Call ended.'); });
+      client.on('error', (e) => { console.error(e); setLive(false); setStatus('Call error. Please try again.'); try { client.stopCall(); } catch (_) {} });
+      client.on('update', (u) => {
+        const last = (u.transcript || []).slice(-1)[0];
+        if (last && last.role === 'agent') setStatus('Agent: ' + last.content.slice(0, 160));
+      });
+      client.on('audio', (samples) => {
+        let s = 0; for (let i = 0; i < samples.length; i += 64) s = Math.max(s, Math.abs(samples[i]));
+        wave.querySelectorAll('span').forEach((b, i) => b.style.height = (6 + s * 40 * (1 + (i % 3) / 2)) + 'px');
+      });
+      await client.startCall({ accessToken: data.access_token, emitRawAudioSamples: true });
+    } catch (e) {
+      console.error(e); setStatus('Could not start the call: ' + e.message);
+    } finally { btn.disabled = false; }
+  });
+</script>
+</body>
+</html>
