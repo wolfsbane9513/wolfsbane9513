@@ -138,7 +138,7 @@
     if (live && client) { client.stopCall(); return; }
     btn.disabled = true; setStatus('Connecting…');
     try {
-      const { RetellWebClient } = await import('https://esm.sh/retell-client-js-sdk@2');
+      const { RetellWebClient } = await import('https://esm.sh/retell-client-js-sdk@3');
       const res = await fetch(N8N_START_CALL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (!res.ok) throw new Error('n8n returned ' + res.status);
       const data = await res.json();
@@ -155,7 +155,7 @@
         let s = 0; for (let i = 0; i < samples.length; i += 64) s = Math.max(s, Math.abs(samples[i]));
         wave.querySelectorAll('span').forEach((b, i) => b.style.height = (6 + s * 40 * (1 + (i % 3) / 2)) + 'px');
       });
-      await client.startCall({ accessToken: data.access_token, emitRawAudioSamples: true });
+      await client.startCall({ callId: data.call_id, accessToken: data.access_token, transport: data.transport, iceServers: data.ice_servers, emitRawAudioSamples: true });
     } catch (e) {
       console.error(e); setStatus('Could not start the call: ' + e.message);
     } finally { btn.disabled = false; }
